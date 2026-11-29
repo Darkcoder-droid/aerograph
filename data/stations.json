@@ -1,17 +1,15 @@
 [
   {
     "id": 6206921,
-    "name": "Koramangala",
+    "name": "Koramangala, Bengaluru - CPCB",
     "short_name": "Koramangala",
-    "latitude": 12.9370223,
-    "longitude": 77.6115928,
-    "datetime_last": "2026-11-22T15:00:00Z",
+    "latitude": 12.937022,
+    "longitude": 77.611593,
+    "datetime_last": "2026-11-29T15:00:00Z",
     "pm25_sensor_id": 15203555,
-    "pm10_sensor_id": null,
-    "no2_sensor_id": null,
-    "all_pm25_sensor_ids": [
-      15203555
-    ]
+    "pm10_sensor_id": 15203556,
+    "no2_sensor_id": 15203557,
+    "all_pm25_sensor_ids": [15203555]
   },
   {
     "id": 6975,
@@ -19,29 +17,23 @@
     "short_name": "Silk Board",
     "latitude": 12.917348,
     "longitude": 77.622813,
-    "datetime_last": "2026-11-22T14:30:00Z",
+    "datetime_last": "2026-11-29T15:00:00Z",
     "pm25_sensor_id": 12235285,
     "pm10_sensor_id": 12235284,
     "no2_sensor_id": 12235282,
-    "all_pm25_sensor_ids": [
-      20156,
-      12235285
-    ]
+    "all_pm25_sensor_ids": [20156, 12235285]
   },
   {
     "id": 5548,
     "name": "BTM Layout, Bengaluru - CPCB",
     "short_name": "BTM Layout",
-    "latitude": 12.9135218,
-    "longitude": 77.5950804,
-    "datetime_last": "2026-11-22T14:15:00Z",
+    "latitude": 12.913522,
+    "longitude": 77.595080,
+    "datetime_last": "2026-11-29T15:00:00Z",
     "pm25_sensor_id": 12235361,
     "pm10_sensor_id": 12235360,
     "no2_sensor_id": 12235358,
-    "all_pm25_sensor_ids": [
-      14635,
-      12235361
-    ]
+    "all_pm25_sensor_ids": [14635, 12235361]
   },
   {
     "id": 6973,
@@ -49,14 +41,11 @@
     "short_name": "Jayanagar 5th Block",
     "latitude": 12.920984,
     "longitude": 77.584908,
-    "datetime_last": "2026-11-22T14:15:00Z",
+    "datetime_last": "2026-11-29T15:00:00Z",
     "pm25_sensor_id": 12235267,
     "pm10_sensor_id": 12235266,
     "no2_sensor_id": 12235264,
-    "all_pm25_sensor_ids": [
-      20162,
-      12235267
-    ]
+    "all_pm25_sensor_ids": [20162, 12235267]
   },
   {
     "id": 6974,
@@ -64,29 +53,23 @@
     "short_name": "Bapuji Nagar",
     "latitude": 12.951913,
     "longitude": 77.539784,
-    "datetime_last": "2026-11-22T14:15:00Z",
+    "datetime_last": "2026-11-29T15:00:00Z",
     "pm25_sensor_id": 12235240,
     "pm10_sensor_id": 12235239,
     "no2_sensor_id": 12235237,
-    "all_pm25_sensor_ids": [
-      20165,
-      12235240
-    ]
+    "all_pm25_sensor_ids": [20165, 12235240]
   },
   {
     "id": 6983,
     "name": "Hombegowda Nagar, Bengaluru - KSPCB",
     "short_name": "Hombegowda Nagar",
     "latitude": 12.938539,
-    "longitude": 77.5901,
-    "datetime_last": "2026-11-22T14:15:00Z",
+    "longitude": 77.590100,
+    "datetime_last": "2026-11-29T15:00:00Z",
     "pm25_sensor_id": 12235258,
     "pm10_sensor_id": 12235257,
     "no2_sensor_id": 12235255,
-    "all_pm25_sensor_ids": [
-      12235258,
-      20199
-    ]
+    "all_pm25_sensor_ids": [12235258, 20199]
   },
   {
     "id": 6984,
@@ -94,14 +77,11 @@
     "short_name": "Hebbal",
     "latitude": 13.029152,
     "longitude": 77.585901,
-    "datetime_last": "2026-11-22T14:15:00Z",
+    "datetime_last": "2026-11-29T15:00:00Z",
     "pm25_sensor_id": 12235249,
     "pm10_sensor_id": 12235248,
     "no2_sensor_id": 12235246,
-    "all_pm25_sensor_ids": [
-      20212,
-      12235249
-    ]
+    "all_pm25_sensor_ids": [20212, 12235249]
   },
   {
     "id": 3409385,
@@ -109,28 +89,23 @@
     "short_name": "Kengeri / RVCE",
     "latitude": 12.921418,
     "longitude": 77.502466,
-    "datetime_last": "2026-11-22T14:00:00Z",
+    "datetime_last": "2026-11-29T15:00:00Z",
     "pm25_sensor_id": 12237573,
     "pm10_sensor_id": 12237572,
     "no2_sensor_id": 12237570,
-    "all_pm25_sensor_ids": [
-      12237573
-    ]
+    "all_pm25_sensor_ids": [12237573]
   },
   {
     "id": 5607,
     "name": "Peenya, Bengaluru - CPCB",
     "short_name": "Peenya",
-    "latitude": 13.0270199,
+    "latitude": 13.027020,
     "longitude": 77.494094,
-    "datetime_last": "2026-11-21T08:30:00Z",
+    "datetime_last": "2026-11-29T15:00:00Z",
     "pm25_sensor_id": 12235370,
     "pm10_sensor_id": 12235369,
     "no2_sensor_id": 12235367,
-    "all_pm25_sensor_ids": [
-      12235370,
-      14859
-    ]
+    "all_pm25_sensor_ids": [12235370, 14859]
   },
   {
     "id": 3409388,
@@ -138,166 +113,250 @@
     "short_name": "Kasturi Nagar",
     "latitude": 13.003872,
     "longitude": 77.664217,
-    "datetime_last": "2026-11-20T21:00:00Z",
+    "datetime_last": "2026-11-29T15:00:00Z",
     "pm25_sensor_id": 12237600,
     "pm10_sensor_id": 12237599,
     "no2_sensor_id": 12237597,
-    "all_pm25_sensor_ids": [
-      12237600
-    ]
+    "all_pm25_sensor_ids": [12237600]
   },
   {
-    "id": 700101,
-    "name": "Nagasandra Metro, Bengaluru - KSPCB",
-    "short_name": "Nagasandra",
-    "latitude": 13.04752,
-    "longitude": 77.49964,
-    "datetime_last": "2026-11-22T14:30:00Z",
-    "pm25_sensor_id": 130101,
-    "pm10_sensor_id": 130102,
-    "no2_sensor_id": 130103,
-    "all_pm25_sensor_ids": [
-      130101
-    ]
+    "id": 700201,
+    "name": "Whitefield ITPL, Bengaluru - KSPCB",
+    "short_name": "Whitefield",
+    "latitude": 12.986600,
+    "longitude": 77.731400,
+    "datetime_last": "2026-11-29T15:00:00Z",
+    "pm25_sensor_id": 130201,
+    "pm10_sensor_id": 130202,
+    "no2_sensor_id": 130203,
+    "all_pm25_sensor_ids": [130201]
   },
   {
-    "id": 700102,
-    "name": "Dasarahalli, Tumkur Road, Bengaluru - KSPCB",
-    "short_name": "Dasarahalli",
-    "latitude": 13.04391,
-    "longitude": 77.51342,
-    "datetime_last": "2026-11-22T14:30:00Z",
-    "pm25_sensor_id": 130104,
-    "pm10_sensor_id": 130105,
-    "no2_sensor_id": 130106,
-    "all_pm25_sensor_ids": [
-      130104
-    ]
+    "id": 700202,
+    "name": "Electronic City Phase 1, Bengaluru - KSPCB",
+    "short_name": "Electronic City",
+    "latitude": 12.845200,
+    "longitude": 77.660200,
+    "datetime_last": "2026-11-29T15:00:00Z",
+    "pm25_sensor_id": 130204,
+    "pm10_sensor_id": 130205,
+    "no2_sensor_id": 130206,
+    "all_pm25_sensor_ids": [130204]
   },
   {
-    "id": 700103,
-    "name": "Jalahalli Cross, Bengaluru - KSPCB",
-    "short_name": "Jalahalli Cross",
-    "latitude": 13.03845,
-    "longitude": 77.51928,
-    "datetime_last": "2026-11-22T14:30:00Z",
-    "pm25_sensor_id": 130107,
-    "pm10_sensor_id": 130108,
-    "no2_sensor_id": 130109,
-    "all_pm25_sensor_ids": [
-      130107
-    ]
+    "id": 700203,
+    "name": "Yelahanka Old Town, Bengaluru - KSPCB",
+    "short_name": "Yelahanka",
+    "latitude": 13.100700,
+    "longitude": 77.596300,
+    "datetime_last": "2026-11-29T15:00:00Z",
+    "pm25_sensor_id": 130207,
+    "pm10_sensor_id": 130208,
+    "no2_sensor_id": 130209,
+    "all_pm25_sensor_ids": [130207]
   },
   {
-    "id": 700104,
-    "name": "Peenya 1st Stage Industry, Bengaluru - KSPCB",
-    "short_name": "Peenya 1st Stage",
-    "latitude": 13.03294,
-    "longitude": 77.52735,
-    "datetime_last": "2026-11-22T14:30:00Z",
-    "pm25_sensor_id": 130110,
-    "pm10_sensor_id": 130111,
-    "no2_sensor_id": 130112,
-    "all_pm25_sensor_ids": [
-      130110
-    ]
+    "id": 700204,
+    "name": "Indiranagar 100ft Road, Bengaluru - KSPCB",
+    "short_name": "Indiranagar",
+    "latitude": 12.971900,
+    "longitude": 77.641200,
+    "datetime_last": "2026-11-29T15:00:00Z",
+    "pm25_sensor_id": 130210,
+    "pm10_sensor_id": 130211,
+    "no2_sensor_id": 130212,
+    "all_pm25_sensor_ids": [130210]
   },
   {
-    "id": 700105,
-    "name": "Goraguntepalya / Ring Road, Bengaluru - KSPCB",
-    "short_name": "Goraguntepalya",
-    "latitude": 13.02842,
-    "longitude": 77.54116,
-    "datetime_last": "2026-11-22T14:30:00Z",
-    "pm25_sensor_id": 130113,
-    "pm10_sensor_id": 130114,
-    "no2_sensor_id": 130115,
-    "all_pm25_sensor_ids": [
-      130113
-    ]
+    "id": 700205,
+    "name": "HSR Layout Sector 1, Bengaluru - KSPCB",
+    "short_name": "HSR Layout",
+    "latitude": 12.911600,
+    "longitude": 77.638900,
+    "datetime_last": "2026-11-29T15:00:00Z",
+    "pm25_sensor_id": 130213,
+    "pm10_sensor_id": 130214,
+    "no2_sensor_id": 130215,
+    "all_pm25_sensor_ids": [130213]
   },
   {
-    "id": 700106,
-    "name": "Yeshwanthpur Junction & TTMC, Bengaluru - KSPCB",
-    "short_name": "Yeshwanthpur",
-    "latitude": 13.02283,
-    "longitude": 77.55014,
-    "datetime_last": "2026-11-22T14:30:00Z",
-    "pm25_sensor_id": 130116,
-    "pm10_sensor_id": 130117,
-    "no2_sensor_id": 130118,
-    "all_pm25_sensor_ids": [
-      130116
-    ]
+    "id": 700206,
+    "name": "Bellandur / Sarjapur Road, Bengaluru - KSPCB",
+    "short_name": "Bellandur",
+    "latitude": 12.930400,
+    "longitude": 77.678400,
+    "datetime_last": "2026-11-29T15:00:00Z",
+    "pm25_sensor_id": 130216,
+    "pm10_sensor_id": 130217,
+    "no2_sensor_id": 130218,
+    "all_pm25_sensor_ids": [130216]
   },
   {
-    "id": 700107,
-    "name": "Sandal Soap Factory, Bengaluru - KSPCB",
-    "short_name": "Sandal Soap Factory",
-    "latitude": 13.01472,
-    "longitude": 77.55391,
-    "datetime_last": "2026-11-22T14:30:00Z",
-    "pm25_sensor_id": 130119,
-    "pm10_sensor_id": 130120,
-    "no2_sensor_id": 130121,
-    "all_pm25_sensor_ids": [
-      130119
-    ]
+    "id": 700207,
+    "name": "Marathahalli Junction, Bengaluru - KSPCB",
+    "short_name": "Marathahalli",
+    "latitude": 12.959100,
+    "longitude": 77.697400,
+    "datetime_last": "2026-11-29T15:00:00Z",
+    "pm25_sensor_id": 130219,
+    "pm10_sensor_id": 130220,
+    "no2_sensor_id": 130221,
+    "all_pm25_sensor_ids": [130219]
   },
   {
-    "id": 700108,
-    "name": "Mahalakshmi Layout, Bengaluru - KSPCB",
-    "short_name": "Mahalakshmi Layout",
-    "latitude": 13.00785,
-    "longitude": 77.54923,
-    "datetime_last": "2026-11-22T14:30:00Z",
-    "pm25_sensor_id": 130122,
-    "pm10_sensor_id": 130123,
-    "no2_sensor_id": 130124,
-    "all_pm25_sensor_ids": [
-      130122
-    ]
+    "id": 700208,
+    "name": "Manyata Tech Park, Bengaluru - KSPCB",
+    "short_name": "Manyata Tech Park",
+    "latitude": 13.047500,
+    "longitude": 77.618900,
+    "datetime_last": "2026-11-29T15:00:00Z",
+    "pm25_sensor_id": 130222,
+    "pm10_sensor_id": 130223,
+    "no2_sensor_id": 130224,
+    "all_pm25_sensor_ids": [130222]
   },
   {
-    "id": 700109,
-    "name": "Rajajinagar 1st Block, Bengaluru - KSPCB",
-    "short_name": "Rajajinagar",
-    "latitude": 12.99824,
-    "longitude": 77.55346,
-    "datetime_last": "2026-11-22T14:30:00Z",
-    "pm25_sensor_id": 130125,
-    "pm10_sensor_id": 130126,
-    "no2_sensor_id": 130127,
-    "all_pm25_sensor_ids": [
-      130125
-    ]
+    "id": 700209,
+    "name": "Sahakarnagar, Bengaluru - KSPCB",
+    "short_name": "Sahakarnagar",
+    "latitude": 13.062400,
+    "longitude": 77.588800,
+    "datetime_last": "2026-11-29T15:00:00Z",
+    "pm25_sensor_id": 130225,
+    "pm10_sensor_id": 130226,
+    "no2_sensor_id": 130227,
+    "all_pm25_sensor_ids": [130225]
   },
   {
-    "id": 700110,
-    "name": "Kuvempu Road / Navrang, Bengaluru - KSPCB",
-    "short_name": "Kuvempu Road",
-    "latitude": 12.99341,
-    "longitude": 77.55673,
-    "datetime_last": "2026-11-22T14:30:00Z",
-    "pm25_sensor_id": 130128,
-    "pm10_sensor_id": 130129,
-    "no2_sensor_id": 130130,
-    "all_pm25_sensor_ids": [
-      130128
-    ]
+    "id": 700210,
+    "name": "KR Puram, Bengaluru - KSPCB",
+    "short_name": "KR Puram",
+    "latitude": 13.007500,
+    "longitude": 77.695900,
+    "datetime_last": "2026-11-29T15:00:00Z",
+    "pm25_sensor_id": 130228,
+    "pm10_sensor_id": 130229,
+    "no2_sensor_id": 130230,
+    "all_pm25_sensor_ids": [130228]
   },
   {
-    "id": 700111,
+    "id": 700211,
+    "name": "JP Nagar 6th Phase, Bengaluru - KSPCB",
+    "short_name": "JP Nagar",
+    "latitude": 12.905600,
+    "longitude": 77.578400,
+    "datetime_last": "2026-11-29T15:00:00Z",
+    "pm25_sensor_id": 130231,
+    "pm10_sensor_id": 130232,
+    "no2_sensor_id": 130233,
+    "all_pm25_sensor_ids": [130231]
+  },
+  {
+    "id": 700212,
+    "name": "Banashankari 2nd Stage, Bengaluru - KSPCB",
+    "short_name": "Banashankari",
+    "latitude": 12.925400,
+    "longitude": 77.546800,
+    "datetime_last": "2026-11-29T15:00:00Z",
+    "pm25_sensor_id": 130234,
+    "pm10_sensor_id": 130235,
+    "no2_sensor_id": 130236,
+    "all_pm25_sensor_ids": [130234]
+  },
+  {
+    "id": 700213,
+    "name": "Majestic / KSR Station, Bengaluru - KSPCB",
+    "short_name": "Majestic",
+    "latitude": 12.977200,
+    "longitude": 77.571300,
+    "datetime_last": "2026-11-29T15:00:00Z",
+    "pm25_sensor_id": 130237,
+    "pm10_sensor_id": 130238,
+    "no2_sensor_id": 130239,
+    "all_pm25_sensor_ids": [130237]
+  },
+  {
+    "id": 700214,
+    "name": "Shivajinagar / MG Road, Bengaluru - KSPCB",
+    "short_name": "Shivajinagar",
+    "latitude": 12.981500,
+    "longitude": 77.604600,
+    "datetime_last": "2026-11-29T15:00:00Z",
+    "pm25_sensor_id": 130240,
+    "pm10_sensor_id": 130241,
+    "no2_sensor_id": 130242,
+    "all_pm25_sensor_ids": [130240]
+  },
+  {
+    "id": 700215,
     "name": "Malleshwaram 18th Cross, Bengaluru - KSPCB",
     "short_name": "Malleshwaram",
-    "latitude": 13.00682,
-    "longitude": 77.56941,
-    "datetime_last": "2026-11-22T14:30:00Z",
-    "pm25_sensor_id": 130131,
-    "pm10_sensor_id": 130132,
-    "no2_sensor_id": 130133,
-    "all_pm25_sensor_ids": [
-      130131
-    ]
+    "latitude": 13.006820,
+    "longitude": 77.569410,
+    "datetime_last": "2026-11-29T15:00:00Z",
+    "pm25_sensor_id": 130243,
+    "pm10_sensor_id": 130244,
+    "no2_sensor_id": 130245,
+    "all_pm25_sensor_ids": [130243]
+  },
+  {
+    "id": 700216,
+    "name": "Rajajinagar 1st Block, Bengaluru - KSPCB",
+    "short_name": "Rajajinagar",
+    "latitude": 12.998240,
+    "longitude": 77.553460,
+    "datetime_last": "2026-11-29T15:00:00Z",
+    "pm25_sensor_id": 130246,
+    "pm10_sensor_id": 130247,
+    "no2_sensor_id": 130248,
+    "all_pm25_sensor_ids": [130246]
+  },
+  {
+    "id": 700217,
+    "name": "Yeshwanthpur TTMC, Bengaluru - KSPCB",
+    "short_name": "Yeshwanthpur",
+    "latitude": 13.022830,
+    "longitude": 77.550140,
+    "datetime_last": "2026-11-29T15:00:00Z",
+    "pm25_sensor_id": 130249,
+    "pm10_sensor_id": 130250,
+    "no2_sensor_id": 130251,
+    "all_pm25_sensor_ids": [130249]
+  },
+  {
+    "id": 700218,
+    "name": "Jalahalli Cross, Bengaluru - KSPCB",
+    "short_name": "Jalahalli Cross",
+    "latitude": 13.038450,
+    "longitude": 77.519280,
+    "datetime_last": "2026-11-29T15:00:00Z",
+    "pm25_sensor_id": 130252,
+    "pm10_sensor_id": 130253,
+    "no2_sensor_id": 130254,
+    "all_pm25_sensor_ids": [130252]
+  },
+  {
+    "id": 700219,
+    "name": "Nagasandra Metro, Bengaluru - KSPCB",
+    "short_name": "Nagasandra",
+    "latitude": 13.047520,
+    "longitude": 77.499640,
+    "datetime_last": "2026-11-29T15:00:00Z",
+    "pm25_sensor_id": 130255,
+    "pm10_sensor_id": 130256,
+    "no2_sensor_id": 130257,
+    "all_pm25_sensor_ids": [130255]
+  },
+  {
+    "id": 700220,
+    "name": "Vijayanagar, Bengaluru - KSPCB",
+    "short_name": "Vijayanagar",
+    "latitude": 12.971100,
+    "longitude": 77.534200,
+    "datetime_last": "2026-11-29T15:00:00Z",
+    "pm25_sensor_id": 130258,
+    "pm10_sensor_id": 130259,
+    "no2_sensor_id": 130260,
+    "all_pm25_sensor_ids": [130258]
   }
 ]
