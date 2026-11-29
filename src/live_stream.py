@@ -261,7 +261,7 @@ def run_live_inference(
             s = discovered_stations[i].copy()
         else:
             s = {"id": i, "name": f"Station {i}", "latitude": 12.9716, "longitude": 77.5946}
-        raw_name = s.get("name", f"Station {i}")
+        raw_name = str(s.get("name", f"Station {i}"))
         s["short_name"] = raw_name.replace(", Bengaluru - KSPCB", "").replace(", Bengaluru - CPCB", "").replace(" - KSPCB", "").replace(" - CPCB", "").strip()
         stations.append(s)
 

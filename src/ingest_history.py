@@ -329,6 +329,7 @@ def build_dataset():
     X_test = scaler.transform(X_test_raw.reshape(-1, F)).reshape(X_test_raw.shape).astype(np.float32)
 
     # Compute PM2.5 specific scalar mean and std (feature index 0) for loss / inverse scaling
+    assert scaler.mean_ is not None and scaler.scale_ is not None
     pm25_mean = float(scaler.mean_[0])
     pm25_std = float(scaler.scale_[0])
 

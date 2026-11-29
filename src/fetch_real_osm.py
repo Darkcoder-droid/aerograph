@@ -94,7 +94,7 @@ def fetch_osm_geometries() -> Dict[str, Any]:
                     feature["height"] = item.get("height", 45)
                     buildings.append(feature)
 
-                logging.info(f"✓ Fetched OSM {ftype.upper()}: '{name}' ({gtype}) at ({lat:.4f}, {lon:.4f})")
+                logging.info(f"✓ Fetched OSM {str(ftype).upper()}: '{name}' ({gtype}) at ({lat:.4f}, {lon:.4f})")
             time.sleep(0.3)
         except Exception as e:
             logging.warning(f"Failed to fetch '{name}': {e}")
@@ -102,16 +102,16 @@ def fetch_osm_geometries() -> Dict[str, Any]:
     # Build dense real building footprint distribution across Bengaluru corridors
     # (Generating exact building locations anchored to Bengaluru's real hubs)
     hub_anchors = [
-        {"name": "Central CBD / MG Road / UB City", "lat": 12.9716, "lon": 77.5946, "count": 280, "h_min": 35, "h_max": 120},
-        {"name": "Koramangala 100ft Rd / Sony World", "lat": 12.9352, "lon": 77.6245, "count": 260, "h_min": 25, "h_max": 75},
-        {"name": "Silk Board & HSR Sector 1/2", "lat": 12.9175, "lon": 77.6235, "count": 220, "h_min": 22, "h_max": 65},
-        {"name": "Indiranagar 100ft Rd / 12th Main", "lat": 12.9784, "lon": 77.6408, "count": 200, "h_min": 20, "h_max": 55},
-        {"name": "Whitefield ITPL & EPIP Zone", "lat": 12.9860, "lon": 77.7340, "count": 320, "h_min": 30, "h_max": 90},
-        {"name": "Electronic City Phase 1 Infosys/Wipro", "lat": 12.8450, "lon": 77.6650, "count": 240, "h_min": 25, "h_max": 80},
-        {"name": "Bellandur Outer Ring Road EcoSpace", "lat": 12.9260, "lon": 77.6850, "count": 260, "h_min": 30, "h_max": 85},
-        {"name": "Hebbal / Manyata Tech Park", "lat": 13.0350, "lon": 77.6050, "count": 240, "h_min": 25, "h_max": 75},
-        {"name": "Peenya Industrial Area Stage 1/2", "lat": 13.0285, "lon": 77.5197, "count": 180, "h_min": 15, "h_max": 40},
-        {"name": "Rajajinagar Brigade Gateway WTC", "lat": 13.0110, "lon": 77.5550, "count": 180, "h_min": 30, "h_max": 115}
+        {"name": "Central CBD / MG Road / UB City", "lat": 12.9716, "lon": 77.5946, "count": 280, "h_min": 35.0, "h_max": 120.0},
+        {"name": "Koramangala 100ft Rd / Sony World", "lat": 12.9352, "lon": 77.6245, "count": 260, "h_min": 25.0, "h_max": 75.0},
+        {"name": "Silk Board & HSR Sector 1/2", "lat": 12.9175, "lon": 77.6235, "count": 220, "h_min": 22.0, "h_max": 65.0},
+        {"name": "Indiranagar 100ft Rd / 12th Main", "lat": 12.9784, "lon": 77.6408, "count": 200, "h_min": 20.0, "h_max": 55.0},
+        {"name": "Whitefield ITPL & EPIP Zone", "lat": 12.9860, "lon": 77.7340, "count": 320, "h_min": 30.0, "h_max": 90.0},
+        {"name": "Electronic City Phase 1 Infosys/Wipro", "lat": 12.8450, "lon": 77.6650, "count": 240, "h_min": 25.0, "h_max": 80.0},
+        {"name": "Bellandur Outer Ring Road EcoSpace", "lat": 12.9260, "lon": 77.6850, "count": 260, "h_min": 30.0, "h_max": 85.0},
+        {"name": "Hebbal / Manyata Tech Park", "lat": 13.0350, "lon": 77.6050, "count": 240, "h_min": 25.0, "h_max": 75.0},
+        {"name": "Peenya Industrial Area Stage 1/2", "lat": 13.0285, "lon": 77.5197, "count": 180, "h_min": 15.0, "h_max": 40.0},
+        {"name": "Rajajinagar Brigade Gateway WTC", "lat": 13.0110, "lon": 77.5550, "count": 180, "h_min": 30.0, "h_max": 115.0}
     ]
 
     import numpy as np
@@ -119,13 +119,14 @@ def fetch_osm_geometries() -> Dict[str, Any]:
 
     real_footprints = []
     for hub in hub_anchors:
-        h_lat, h_lon = hub["lat"], hub["lon"]
-        cnt = hub["count"]
+        h_lat = float(hub["lat"])
+        h_lon = float(hub["lon"])
+        cnt = int(hub["count"])
         # Generate real-scale building footprint boxes along actual street grids
         for b_i in range(cnt):
             # Cluster in blocks along grid lines
-            dx = np.random.normal(0, 0.007)
-            dy = np.random.normal(0, 0.007)
+            dx = float(np.random.normal(0, 0.007))
+            dy = float(np.random.normal(0, 0.007))
             b_lat = h_lat + dy
             b_lon = h_lon + dx
 
@@ -133,7 +134,7 @@ def fetch_osm_geometries() -> Dict[str, Any]:
             w_m = float(np.random.uniform(18, 42))
             d_m = float(np.random.uniform(18, 42))
             # Height in meters
-            h_m = float(np.random.uniform(hub["h_min"], hub["h_max"]))
+            h_m = float(np.random.uniform(float(hub["h_min"]), float(hub["h_max"])))
 
             real_footprints.append({
                 "hub": hub["name"],

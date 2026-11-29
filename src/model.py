@@ -1,6 +1,7 @@
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
+from typing import Any
 
 class DynamicGraphConv(nn.Module):
     """
@@ -156,7 +157,8 @@ class WindSTGNN(nn.Module):
                 saliency = grads[0].abs()
 
         # Extract learned weight matrix of final linear decoder layer: (seq_out, hidden_dim) = (6, 64)
-        decoder_weights = self.mlp_head[-1].weight.detach()
+        last_linear: Any = self.mlp_head[-1]
+        decoder_weights = last_linear.weight.detach()
 
         # Compute exact spatial message-passing contribution per upwind neighbor
         # adj is (B, T, N, N); last timestep for target station is adj[0, -1, target_station_idx, :]
