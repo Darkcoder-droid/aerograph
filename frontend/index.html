@@ -1738,7 +1738,7 @@
 
         <div class="rail-item-wrapper" data-tab="matrix">
           <button class="rail-btn" data-tab="matrix" data-idx="4"
-            data-desc="Summary table for all 11 stations with 24-hour trends">
+            data-desc="Summary table for all 30 stations with 24-hour trends">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
               stroke-linecap="round" stroke-linejoin="round">
               <line x1="8" y1="6" x2="21" y2="6"></line>
@@ -1788,8 +1788,8 @@
         </div>
 
         <div class="pill-group">
-          <div class="telemetry-pill" title="11 continuous CAAQMS stations online in Bengaluru">
-            <span>Active: <strong id="kpi-active-stations">11/11</strong></span>
+          <div class="telemetry-pill" title="30 continuous monitoring stations online in Bengaluru">
+            <span>Active: <strong id="kpi-active-stations">30/30</strong></span>
           </div>
           <div class="telemetry-pill" title="Citywide spatial mean PM2.5">
             <span>City Avg: <strong id="kpi-city-avg">-- µg/m³</strong></span>
@@ -1849,6 +1849,14 @@
               <span>Thermal Plume</span>
             </div>
 
+            <div class="tactile-toggle active toggle-emerald" id="toggle-heatmap"
+              title="Toggle continuous PM2.5 spatial density heatmap">
+              <div class="toggle-track">
+                <div class="toggle-thumb"></div>
+              </div>
+              <span>Heatmap</span>
+            </div>
+
             <div class="tactile-toggle toggle-crimson" id="toggle-spike"
               title="Simulate +80 µg/m³ industrial emission spike">
               <div class="toggle-track">
@@ -1872,7 +1880,7 @@
           </div>
 
           <div class="station-filters">
-            <button class="filter-pill active" data-filter="all" title="Show all 21 CAAQMS stations">All 21</button>
+            <button class="filter-pill active" data-filter="all" title="Show all 30 CAAQMS stations">All 30</button>
             <button class="filter-pill" data-filter="good" title="Filter stations with PM2.5 < 35 µg/m³">Good
               &lt;35</button>
             <button class="filter-pill" data-filter="moderate"
@@ -2203,10 +2211,9 @@
                   <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase;">Monitoring
                     Stations</div>
                   <div class="tabular-nums"
-                    style="font-size: 1.10rem; font-weight: 700; color: var(--text-white); margin-top: 2px;">11 Active
-                    CAAQMS</div>
-                  <div style="font-size: 0.70rem; color: var(--text-muted); margin-top: 2px;">Bengaluru Urban &
-                    Industrial</div>
+                    style="font-size: 1.10rem; font-weight: 700; color: var(--text-white); margin-top: 2px;">30 Active
+                    Nodes</div>
+                  <div style="font-size: 0.70rem; color: var(--text-muted); margin-top: 2px;">Bengaluru Urban, Industrial & Tech</div>
                 </div>
                 <div class="audit-metric-box">
                   <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase;">Temporal Window
@@ -2326,6 +2333,7 @@
     toggles: {
       wind: true,
       plume: true,
+      heatmap: true,
       spike: false
     },
     data: null,
@@ -2342,8 +2350,8 @@
   // Geographic Bengaluru Bounds
     const CARTO_API_KEY = "cb1_5dzp_1_d977400df891f7509d837f65";
   const BOUNDS = {
-    minLng: 77.46, maxLng: 77.74,
-    minLat: 12.86, maxLat: 13.08
+    minLng: 77.45, maxLng: 77.76,
+    minLat: 12.82, maxLat: 13.12
   };
   const NUM_PARTICLES = 360;
 
@@ -2376,6 +2384,7 @@
     // Toggles
     toggleWind: document.getElementById('toggle-wind'),
     togglePlume: document.getElementById('toggle-plume'),
+    toggleHeatmap: document.getElementById('toggle-heatmap'),
     toggleSpike: document.getElementById('toggle-spike'),
 
     // Top KPIs
@@ -2583,6 +2592,14 @@
       els.togglePlume.classList.toggle('active', state.toggles.plume);
     });
 
+    els.toggleHeatmap.addEventListener('click', () => {
+      state.toggles.heatmap = !state.toggles.heatmap;
+      els.toggleHeatmap.classList.toggle('active', state.toggles.heatmap);
+      if (state.map && state.map.getLayer('pm25-heatmap')) {
+        state.map.setLayoutProperty('pm25-heatmap', 'visibility', state.toggles.heatmap ? 'visible' : 'none');
+      }
+    });
+
     els.toggleSpike.addEventListener('click', () => {
       state.toggles.spike = !state.toggles.spike;
       els.toggleSpike.classList.toggle('active', state.toggles.spike);
@@ -2763,6 +2780,56 @@
     state.map.addSource('stations-src', {
       type: 'geojson',
       data: { type: 'FeatureCollection', features: [] }
+    });
+
+    state.map.addLayer({
+      id: 'pm25-heatmap',
+      type: 'heatmap',
+      source: 'stations-src',
+      layout: {
+        'visibility': state.toggles.heatmap ? 'visible' : 'none'
+      },
+      paint: {
+        'heatmap-weight': [
+          'interpolate',
+          ['linear'],
+          ['get', 'pm25'],
+          0, 0.1,
+          25, 0.4,
+          50, 0.75,
+          80, 1.25,
+          150, 2.2
+        ],
+        'heatmap-intensity': [
+          'interpolate',
+          ['linear'],
+          ['zoom'],
+          9, 0.65,
+          11, 1.05,
+          14, 1.95
+        ],
+        'heatmap-color': [
+          'interpolate',
+          ['linear'],
+          ['heatmap-density'],
+          0, 'rgba(0, 0, 0, 0)',
+          0.12, 'rgba(16, 185, 129, 0.28)',
+          0.32, 'rgba(52, 211, 153, 0.52)',
+          0.55, 'rgba(245, 158, 11, 0.72)',
+          0.75, 'rgba(251, 146, 60, 0.85)',
+          1.0, 'rgba(244, 63, 94, 0.95)'
+        ],
+        'heatmap-radius': [
+          'interpolate',
+          ['linear'],
+          ['zoom'],
+          9, 45,
+          11, 75,
+          13, 115,
+          15, 160
+        ],
+        'heatmap-opacity': 0.78
+      }
     });
 
     state.map.addLayer({
