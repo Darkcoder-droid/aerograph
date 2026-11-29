@@ -1872,7 +1872,7 @@
           </div>
 
           <div class="station-filters">
-            <button class="filter-pill active" data-filter="all" title="Show all 11 CAAQMS stations">All 11</button>
+            <button class="filter-pill active" data-filter="all" title="Show all 21 CAAQMS stations">All 21</button>
             <button class="filter-pill" data-filter="good" title="Filter stations with PM2.5 < 35 µg/m³">Good
               &lt;35</button>
             <button class="filter-pill" data-filter="moderate"
@@ -2408,6 +2408,10 @@
     latticeGrid: document.getElementById('lattice-grid-el'),
     synapseOverlay: document.getElementById('synapse-overlay'),
     hoveredNeuronBadge: document.getElementById('hovered-neuron-badge'),
+    inflowPm25Val: document.getElementById('inflow-pm25-val'),
+    inflowWindVal: document.getElementById('inflow-wind-val'),
+    inflowThermoVal: document.getElementById('inflow-thermo-val'),
+    stationFilters: document.querySelector('.station-filters'),
     pillsH: [
       document.getElementById('pill-h1'),
       document.getElementById('pill-h2'),
@@ -2437,7 +2441,7 @@
     studio: { title: "Neural Studio", sub: "Spatial Message Passing & Latent Feature Representation" },
     forecast: { title: "Forecast & Drivers", sub: "6-Hour Forecast Trajectory & Key Factors" },
     validation: { title: "Validation Audit", sub: "Sensor Data Quality & Prediction Accuracy Benchmarks" },
-    matrix: { title: "Station Matrix", sub: "Live Telemetry and 24-Hour Trends Across All 11 Stations" }
+    matrix: { title: "Station Matrix", sub: "Live Telemetry and 24-Hour Trends Across All Monitoring Stations" }
   };
 
   function showToast(msg, duration = 2000) {
@@ -2510,6 +2514,11 @@
     const meta = tabTitles[tabKey] || tabTitles.map;
     els.dashTitle.textContent = meta.title;
     els.dashSub.textContent = meta.sub;
+
+    // Show station filters ONLY in views where they have actual use (Operations Map and Station Matrix)
+    if (els.stationFilters) {
+      els.stationFilters.style.display = (tabKey === 'map' || tabKey === 'matrix') ? 'flex' : 'none';
+    }
 
     if (tabKey === 'map' && state.map) {
       setTimeout(() => {
@@ -3031,11 +3040,13 @@
 
   if (els.logoBtn) {
     els.logoBtn.addEventListener('click', async () => {
+      const count = state.data?.stations?.length || 21;
       els.logoBtn.classList.add('pulsing');
-      showToast('⚡ Instant Inference Pulse · Updating 11 stations...', 1800);
+      showToast(`⚡ Instant Inference Pulse · Updating ${count} stations...`, 1800);
       try {
         await fetchTelemetry(true);
-        showToast('⚡ AeroGraph Synced · 11 Stations Live', 2000);
+        const liveCount = state.data?.stations?.length || 21;
+        showToast(`⚡ AeroGraph Synced · ${liveCount} Stations Live`, 2000);
       } catch (err) {
         showToast('⚡ Live Sync Dispatched', 1500);
       } finally {
@@ -3073,6 +3084,12 @@
     els.pollTime.textContent = state.data.timestamp_ist || "LIVE";
     if (els.auditSparsityVal) {
       els.auditSparsityVal.textContent = `${k.sparsity_pct}% Active Synapses`;
+    }
+
+    const allFilterPill = document.querySelector('.filter-pill[data-filter="all"]');
+    if (allFilterPill && state.data.stations) {
+      allFilterPill.textContent = `All ${state.data.stations.length}`;
+      allFilterPill.title = `Show all ${state.data.stations.length} CAAQMS stations`;
     }
   }
 
@@ -3233,6 +3250,30 @@
   // -----------------------------------------------------------------------
   function renderNeuralStudio() {
     if (!state.data) return;
+
+    // 0. Input Features Bay Live Telemetry
+    const currentSt = state.data.stations[state.targetStationIdx];
+    if (currentSt) {
+      if (els.inflowPm25Val) els.inflowPm25Val.textContent = `${currentSt.current_pm25.toFixed(1)} µg/m³`;
+      if (els.inflowWindVal) els.inflowWindVal.textContent = `${currentSt.wind_speed_kmh.toFixed(1)} km/h ${currentSt.wind_direction_deg ? Math.round(currentSt.wind_direction_deg) + '°' : ''}`;
+      if (els.inflowThermoVal) els.inflowThermoVal.textContent = '26.4°C · 54%';
+    }
+
+    // 0.1 Forecast Horizons Timeline Hub (+1h to +6h)
+    const forecastVals = (state.toggles.spike && state.data.forecast.spike) ? state.data.forecast.spike : state.data.forecast.baseline;
+    if (forecastVals && forecastVals.length >= 6) {
+      for (let h = 0; h < 6; h++) {
+        const predEl = document.getElementById(`h-pred-${h}`);
+        const deltaEl = document.getElementById(`h-delta-${h}`);
+        const val = forecastVals[h];
+        if (predEl) predEl.textContent = val.toFixed(1);
+        if (deltaEl && currentSt) {
+          const delta = val - currentSt.current_pm25;
+          deltaEl.textContent = (delta >= 0 ? '+' : '') + delta.toFixed(1);
+          deltaEl.style.color = delta > 0 ? 'var(--accent-crimson)' : 'var(--accent-emerald)';
+        }
+      }
+    }
 
     // 1. Spatial Message Passing
     els.neighborList.innerHTML = '';
@@ -3494,7 +3535,7 @@
 
     const w = svg.clientWidth || 800;
     const h = svg.clientHeight || 180;
-    const padL = 40, padR = 20, padT = 20, padB = 30;
+    const padL = 50, padR = 24, padT = 24, padB = 34;
 
     const minV = Math.min(...trace) - 0.05;
     const maxV = Math.max(...trace) + 0.05;
@@ -3503,18 +3544,66 @@
     trace.forEach((v, i) => {
       const x = padL + (i / (trace.length - 1)) * (w - padL - padR);
       const y = h - padB - ((v - minV) / (maxV - minV)) * (h - padT - padB);
-      pts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+      pts.push({ x, y, v, step: i });
     });
 
     let html = `
-      <line x1="${padL}" y1="${h-padB}" x2="${w-padR}" y2="${h-padB}" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+      <defs>
+        <linearGradient id="dynamics-grad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#10B981" stop-opacity="0.25"/>
+          <stop offset="100%" stop-color="#10B981" stop-opacity="0.0"/>
+        </linearGradient>
+      </defs>
+      <!-- Base Axis and Gridlines -->
+      <line x1="${padL}" y1="${h-padB}" x2="${w-padR}" y2="${h-padB}" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
       <line x1="${padL}" y1="${padT}" x2="${w-padR}" y2="${padT}" stroke="rgba(255,255,255,0.06)" stroke-dasharray="3,3" stroke-width="1"/>
-      <polyline points="${pts.join(' ')}" fill="none" stroke="#FFFFFF" stroke-width="2.0" stroke-linecap="round"/>
+      <line x1="${padL}" y1="${(padT + h - padB)/2}" x2="${w-padR}" y2="${(padT + h - padB)/2}" stroke="rgba(255,255,255,0.05)" stroke-dasharray="2,2" stroke-width="1"/>
+      
+      <!-- Y-Axis Activation Labels -->
+      <text x="${padL - 8}" y="${padT + 4}" fill="#71717A" font-size="9" font-family="'JetBrains Mono', monospace" text-anchor="end">${maxV >= 0 ? '+' : ''}${maxV.toFixed(2)}</text>
+      <text x="${padL - 8}" y="${(padT + h - padB)/2 + 3}" fill="#52525B" font-size="8.5" font-family="'JetBrains Mono', monospace" text-anchor="end">${((maxV + minV)/2).toFixed(2)}</text>
+      <text x="${padL - 8}" y="${h - padB + 2}" fill="#71717A" font-size="9" font-family="'JetBrains Mono', monospace" text-anchor="end">${minV >= 0 ? '+' : ''}${minV.toFixed(2)}</text>
     `;
 
+    // Timeline X-Axis Hour Markers: -24h, -18h, -12h, -6h, Now (T-0)
+    const timeLabels = [
+      { step: 0, label: "-24h" },
+      { step: 6, label: "-18h" },
+      { step: 12, label: "-12h" },
+      { step: 18, label: "-6h" },
+      { step: trace.length - 1, label: "Now (T-0)" }
+    ];
+
+    timeLabels.forEach(t => {
+      if (t.step < trace.length) {
+        const x = padL + (t.step / (trace.length - 1)) * (w - padL - padR);
+        html += `
+          <line x1="${x.toFixed(1)}" y1="${h - padB}" x2="${x.toFixed(1)}" y2="${h - padB + 4}" stroke="rgba(255,255,255,0.22)" stroke-width="1"/>
+          <text x="${x.toFixed(1)}" y="${h - padB + 16}" fill="#A1A1AA" font-size="9" font-family="'JetBrains Mono', monospace" text-anchor="middle">${t.label}</text>
+        `;
+      }
+    });
+
+    // Area Fill
+    const areaPts = [
+      `${padL.toFixed(1)},${(h-padB).toFixed(1)}`,
+      ...pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`),
+      `${(w-padR).toFixed(1)},${(h-padB).toFixed(1)}`
+    ].join(' ');
+    html += `<polygon points="${areaPts}" fill="url(#dynamics-grad)" />`;
+
+    // Line Polyline
+    const linePts = pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+    html += `<polyline points="${linePts}" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`;
+
+    // Interactive Hover Circles with Tooltip
     pts.forEach(p => {
-      const [x, y] = p.split(',');
-      html += `<circle cx="${x}" cy="${y}" r="3" fill="#FFFFFF" stroke="#09090B" stroke-width="1.5"/>`;
+      const timeOffset = p.step === (trace.length - 1) ? "Now" : `-${(trace.length - 1) - p.step}h`;
+      html += `
+        <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.2" fill="#FFFFFF" stroke="#09090B" stroke-width="1.8" style="cursor: pointer;">
+          <title>${timeOffset} | Latent Activation: ${p.v >= 0 ? '+' : ''}${p.v.toFixed(4)}</title>
+        </circle>
+      `;
     });
 
     svg.innerHTML = html;
