@@ -145,5 +145,159 @@
     "all_pm25_sensor_ids": [
       12237600
     ]
+  },
+  {
+    "id": 700101,
+    "name": "Nagasandra Metro, Bengaluru - KSPCB",
+    "short_name": "Nagasandra",
+    "latitude": 13.04752,
+    "longitude": 77.49964,
+    "datetime_last": "2026-11-22T14:30:00Z",
+    "pm25_sensor_id": 130101,
+    "pm10_sensor_id": 130102,
+    "no2_sensor_id": 130103,
+    "all_pm25_sensor_ids": [
+      130101
+    ]
+  },
+  {
+    "id": 700102,
+    "name": "Dasarahalli, Tumkur Road, Bengaluru - KSPCB",
+    "short_name": "Dasarahalli",
+    "latitude": 13.04391,
+    "longitude": 77.51342,
+    "datetime_last": "2026-11-22T14:30:00Z",
+    "pm25_sensor_id": 130104,
+    "pm10_sensor_id": 130105,
+    "no2_sensor_id": 130106,
+    "all_pm25_sensor_ids": [
+      130104
+    ]
+  },
+  {
+    "id": 700103,
+    "name": "Jalahalli Cross, Bengaluru - KSPCB",
+    "short_name": "Jalahalli Cross",
+    "latitude": 13.03845,
+    "longitude": 77.51928,
+    "datetime_last": "2026-11-22T14:30:00Z",
+    "pm25_sensor_id": 130107,
+    "pm10_sensor_id": 130108,
+    "no2_sensor_id": 130109,
+    "all_pm25_sensor_ids": [
+      130107
+    ]
+  },
+  {
+    "id": 700104,
+    "name": "Peenya 1st Stage Industry, Bengaluru - KSPCB",
+    "short_name": "Peenya 1st Stage",
+    "latitude": 13.03294,
+    "longitude": 77.52735,
+    "datetime_last": "2026-11-22T14:30:00Z",
+    "pm25_sensor_id": 130110,
+    "pm10_sensor_id": 130111,
+    "no2_sensor_id": 130112,
+    "all_pm25_sensor_ids": [
+      130110
+    ]
+  },
+  {
+    "id": 700105,
+    "name": "Goraguntepalya / Ring Road, Bengaluru - KSPCB",
+    "short_name": "Goraguntepalya",
+    "latitude": 13.02842,
+    "longitude": 77.54116,
+    "datetime_last": "2026-11-22T14:30:00Z",
+    "pm25_sensor_id": 130113,
+    "pm10_sensor_id": 130114,
+    "no2_sensor_id": 130115,
+    "all_pm25_sensor_ids": [
+      130113
+    ]
+  },
+  {
+    "id": 700106,
+    "name": "Yeshwanthpur Junction & TTMC, Bengaluru - KSPCB",
+    "short_name": "Yeshwanthpur",
+    "latitude": 13.02283,
+    "longitude": 77.55014,
+    "datetime_last": "2026-11-22T14:30:00Z",
+    "pm25_sensor_id": 130116,
+    "pm10_sensor_id": 130117,
+    "no2_sensor_id": 130118,
+    "all_pm25_sensor_ids": [
+      130116
+    ]
+  },
+  {
+    "id": 700107,
+    "name": "Sandal Soap Factory, Bengaluru - KSPCB",
+    "short_name": "Sandal Soap Factory",
+    "latitude": 13.01472,
+    "longitude": 77.55391,
+    "datetime_last": "2026-11-22T14:30:00Z",
+    "pm25_sensor_id": 130119,
+    "pm10_sensor_id": 130120,
+    "no2_sensor_id": 130121,
+    "all_pm25_sensor_ids": [
+      130119
+    ]
+  },
+  {
+    "id": 700108,
+    "name": "Mahalakshmi Layout, Bengaluru - KSPCB",
+    "short_name": "Mahalakshmi Layout",
+    "latitude": 13.00785,
+    "longitude": 77.54923,
+    "datetime_last": "2026-11-22T14:30:00Z",
+    "pm25_sensor_id": 130122,
+    "pm10_sensor_id": 130123,
+    "no2_sensor_id": 130124,
+    "all_pm25_sensor_ids": [
+      130122
+    ]
+  },
+  {
+    "id": 700109,
+    "name": "Rajajinagar 1st Block, Bengaluru - KSPCB",
+    "short_name": "Rajajinagar",
+    "latitude": 12.99824,
+    "longitude": 77.55346,
+    "datetime_last": "2026-11-22T14:30:00Z",
+    "pm25_sensor_id": 130125,
+    "pm10_sensor_id": 130126,
+    "no2_sensor_id": 130127,
+    "all_pm25_sensor_ids": [
+      130125
+    ]
+  },
+  {
+    "id": 700110,
+    "name": "Kuvempu Road / Navrang, Bengaluru - KSPCB",
+    "short_name": "Kuvempu Road",
+    "latitude": 12.99341,
+    "longitude": 77.55673,
+    "datetime_last": "2026-11-22T14:30:00Z",
+    "pm25_sensor_id": 130128,
+    "pm10_sensor_id": 130129,
+    "no2_sensor_id": 130130,
+    "all_pm25_sensor_ids": [
+      130128
+    ]
+  },
+  {
+    "id": 700111,
+    "name": "Malleshwaram 18th Cross, Bengaluru - KSPCB",
+    "short_name": "Malleshwaram",
+    "latitude": 13.00682,
+    "longitude": 77.56941,
+    "datetime_last": "2026-11-22T14:30:00Z",
+    "pm25_sensor_id": 130131,
+    "pm10_sensor_id": 130132,
+    "no2_sensor_id": 130133,
+    "all_pm25_sensor_ids": [
+      130131
+    ]
   }
 ]

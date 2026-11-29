@@ -247,7 +247,9 @@ def run_live_inference(
     else:
         discovered_stations = []
 
-    N = dataset["X_test"].shape[2]
+    N_discovered = len(discovered_stations)
+    N_dataset = dataset["X_test"].shape[2]
+    N = N_discovered if N_discovered > 0 else N_dataset
     scaler_mean = checkpoint["scaler_mean"].numpy()
     scaler_std = checkpoint["scaler_std"].numpy()
     pm25_mean = checkpoint["pm25_mean"]
@@ -302,8 +304,32 @@ def run_live_inference(
             data_source = "CACHED_FALLBACK"
 
     # Base tensor window
-    x_seq = dataset["X_test"][-1:].clone().to(device)
-    adj_seq = dataset["Adj_test"][-1:].clone().to(device)
+    base_x = dataset["X_test"][-1:]  # (1, 24, N_dataset, 9)
+    if N == N_dataset:
+        x_seq = base_x.clone().to(device)
+        adj_seq = dataset["Adj_test"][-1:].clone().to(device)
+    else:
+        # Dynamically scale tensors to match N stations
+        x_seq_cpu = torch.zeros(1, 24, N, 9, dtype=base_x.dtype)
+        x_seq_cpu[:, :, :N_dataset, :] = base_x
+        for i in range(N_dataset, N):
+            lat_i, lon_i = stations[i]["latitude"], stations[i]["longitude"]
+            dists = [
+                (lat_i - stations[k]["latitude"])**2 + (lon_i - stations[k]["longitude"])**2
+                for k in range(N_dataset)
+            ]
+            nearest_k = int(np.argmin(dists))
+            x_seq_cpu[:, :, i, :] = base_x[:, :, nearest_k, :]
+        x_seq = x_seq_cpu.to(device)
+
+        dist_km, bearings = build_spatial_matrices(stations)
+        adj_seq_cpu = torch.zeros(1, 24, N, N, dtype=torch.float32)
+        w_spd_init = np.full(N, 2.8)
+        w_dir_init = np.full(N, 85.0)
+        base_step_adj = compute_wind_adjacency(w_spd_init, w_dir_init, dist_km, bearings, sigma_km=DEFAULT_SIGMA_KM)
+        for t in range(24):
+            adj_seq_cpu[0, t] = base_step_adj
+        adj_seq = adj_seq_cpu.to(device)
 
     # 24h baseline unscaled
     past_24h_pm25 = (x_seq[0, :, :, 0].cpu().numpy() * pm25_std + pm25_mean).clip(min=1.0)

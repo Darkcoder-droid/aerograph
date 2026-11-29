@@ -361,7 +361,7 @@ def get_telemetry_payload(target_station_idx: int = 0, horizon_idx: int = 0, for
 # -------------------------------------------------------------------------
 @app.get("/api/telemetry")
 def get_telemetry(
-    target_station_idx: int = Query(0, ge=0, le=10),
+    target_station_idx: int = Query(0, ge=0, le=50),
     horizon_idx: int = Query(0, ge=0, le=5)
 ):
     try:
