@@ -3616,22 +3616,6 @@
               <button type="button" class="nav-mode-btn" data-mode="walk">Cycle / Walk</button>
             </div>
 
-            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; font-size:0.66rem; color:var(--text-muted);">
-              <span>Time / Traffic</span>
-              <select id="nav-traffic-regime" style="background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.14); border-radius:999px; color:#FFFFFF; font-size:0.65rem; font-weight:600; padding:3px 10px; outline:none; cursor:pointer;">
-                <option value="auto" style="background:#121215;">Auto (Live IST)</option>
-                <option value="early_morning" style="background:#121215;">Early Morning (5–7:30 AM)</option>
-                <option value="morning_peak" style="background:#121215;">Morning Peak (8:30–11:30 AM)</option>
-                <option value="midday" style="background:#121215;">Mid-Day</option>
-                <option value="evening_peak" style="background:#121215;">Evening Peak (5–9:30 PM)</option>
-                <option value="night" style="background:#121215;">Night (9:30–11:30 PM)</option>
-                <option value="late_night" style="background:#121215;">Late Night (11:30 PM–5 AM)</option>
-                <option value="weekend" style="background:#121215;">Weekend</option>
-                <option value="govt_holiday" style="background:#121215;">Govt Holiday</option>
-                <option value="festival" style="background:#121215;">Festival Rush</option>
-              </select>
-            </div>
-
             <div class="nav-metrics-grid">
               <div class="nav-metric-box">
                 <div class="nav-metric-lbl">ETA</div>
@@ -4165,7 +4149,6 @@
           originPlace: null,
           destPlace: null,
           mode: 'car',
-          trafficRegime: 'auto',
           activeRoute: null,
           isOfflineFallback: false,
           isGuiding: false,
@@ -4234,7 +4217,6 @@
         navHudSimBtn: document.getElementById('nav-hud-sim-btn'),
         navHudNextBtn: document.getElementById('nav-hud-next-btn'),
         navHudExitBtn: document.getElementById('nav-hud-exit-btn'),
-        navTrafficRegime: document.getElementById('nav-traffic-regime'),
         navDestLabel: document.getElementById('nav-dest-label'),
         navSwapBtn: document.getElementById('nav-swap-btn'),
         navCloseBtn: document.getElementById('nav-close-btn'),
@@ -5446,8 +5428,7 @@
 
       async function fetchRoadRoute(orig, dest) {
         const mode = state.nav.mode || 'car';
-        const regime = state.nav.trafficRegime || 'auto';
-        const url = `/api/route?orig_lat=${orig.lat}&orig_lng=${orig.lng}&dest_lat=${dest.lat}&dest_lng=${dest.lng}&mode=${encodeURIComponent(mode)}&traffic_regime=${encodeURIComponent(regime)}`;
+        const url = `/api/route?orig_lat=${orig.lat}&orig_lng=${orig.lng}&dest_lat=${dest.lat}&dest_lng=${dest.lng}&mode=${encodeURIComponent(mode)}`;
         try {
           const res = await fetchWithTimeout(url, {}, 5500);
           if (!res.ok) throw new Error('Route API failed');
@@ -5711,8 +5692,8 @@
           return { etaMin: Math.max(3, walkMin), trafficLabel: 'Cycle/Walk', delayMin: 0 };
         }
 
-        const ctx = routeData.trafficContext || getFallbackTrafficContext(state.nav.trafficRegime);
-        const trafficLabel = ctx.holiday_name ? `${ctx.label} (${ctx.holiday_name})` : ctx.label;
+        const ctx = routeData.trafficContext || getFallbackTrafficContext('auto');
+        const trafficLabel = ctx.label || 'Moderate Traffic';
         const chokePenalty = ctx.choke_penalty ?? 1.5;
 
         // Count major Bengaluru chokepoints along route polyline
@@ -6289,13 +6270,6 @@
           updateActiveNavigation();
         });
       });
-
-      if (els.navTrafficRegime) {
-        els.navTrafficRegime.addEventListener('change', () => {
-          state.nav.trafficRegime = els.navTrafficRegime.value || 'auto';
-          updateActiveNavigation();
-        });
-      }
 
       if (els.mapAccuracyPill) {
         els.mapAccuracyPill.addEventListener('click', () => {
