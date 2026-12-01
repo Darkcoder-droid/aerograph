@@ -534,44 +534,134 @@ _TRAFFIC_REGIME_PROFILES = {
     "festival": {"label": "Festival Rush", "valhalla_mult": 1.18, "osrm_mult": 1.82, "choke": 2.5},
 }
 
-def get_bengaluru_traffic_context(regime: str = "auto") -> Dict[str, Any]:
+_HOLIDAY_CACHE: Dict[str, Any] = {"ts": 0.0, "map": {}}
+_WEATHER_TRAFFIC_CACHE: Dict[str, Any] = {"ts": 0.0, "rain_mm": 0.0, "weather_mult": 1.0, "is_rainy": False}
+
+_FESTIVAL_KEYWORDS = (
+    "diwali", "deepavali", "dussehra", "vijayadashami", "ayudha", "ugadi",
+    "ganesh", "chaturthi", "eid", "holi", "navaratri", "janmashtami",
+    "raksha", "karva", "onam", "pongal", "sankranti", "christmas", "mahashivaratri"
+)
+
+def _get_india_holiday_map() -> Dict[str, str]:
+    """Fetch and cache India public holidays & festivals from Google's public India calendar ICS."""
+    now = time.time()
+    if _HOLIDAY_CACHE["map"] and (now - _HOLIDAY_CACHE["ts"] < 86400):
+        return _HOLIDAY_CACHE["map"]
+
+    parsed: Dict[str, str] = {}
+    try:
+        resp = requests.get(
+            "https://calendar.google.com/calendar/ical/en.indian%23holiday%40group.v.calendar.google.com/public/basic.ics",
+            headers=_NAV_HEADERS,
+            timeout=4,
+        )
+        if resp.status_code == 200:
+            cur_date = None
+            cur_summary = None
+            for raw_line in resp.text.splitlines():
+                line = raw_line.strip()
+                if line == "BEGIN:VEVENT":
+                    cur_date = None
+                    cur_summary = None
+                elif line.startswith("DTSTART"):
+                    val = line.split(":", 1)[-1].strip()
+                    if len(val) >= 8 and val[:8].isdigit():
+                        cur_date = f"{val[:4]}-{val[4:6]}-{val[6:8]}"
+                elif line.startswith("SUMMARY:"):
+                    cur_summary = line.split(":", 1)[-1].strip()
+                elif line == "END:VEVENT" and cur_date and cur_summary:
+                    if cur_date not in parsed:
+                        parsed[cur_date] = cur_summary
+            if parsed:
+                _HOLIDAY_CACHE["map"] = parsed
+                _HOLIDAY_CACHE["ts"] = now
+                return parsed
+    except Exception as e:
+        logger.warning(f"[CALENDAR] Online India ICS fetch fallback: {e}")
+
+    return _HOLIDAY_CACHE["map"] or {}
+
+def _get_live_rain_factor() -> Dict[str, Any]:
+    """Fetch and cache live Bengaluru precipitation/rain impact from Open-Meteo."""
+    now = time.time()
+    if now - _WEATHER_TRAFFIC_CACHE["ts"] < 900:
+        return _WEATHER_TRAFFIC_CACHE
+    try:
+        resp = requests.get(
+            "https://api.open-meteo.com/v1/forecast",
+            params={"latitude": 12.9716, "longitude": 77.5946, "current": "rain,precipitation,weather_code"},
+            timeout=3,
+        )
+        if resp.status_code == 200:
+            cur = resp.json().get("current", {})
+            rain = float(cur.get("rain") or 0.0)
+            precip = float(cur.get("precipitation") or 0.0)
+            wcode = int(cur.get("weather_code") or 0)
+            is_rainy = rain > 0.2 or precip > 0.2 or wcode >= 51
+            w_mult = 1.24 if (rain > 1.0 or wcode >= 63) else (1.14 if is_rainy else 1.0)
+            _WEATHER_TRAFFIC_CACHE.update({
+                "ts": now,
+                "rain_mm": rain,
+                "is_rainy": is_rainy,
+                "weather_mult": w_mult,
+            })
+    except Exception as e:
+        logger.warning(f"[WEATHER] Live rain check fallback: {e}")
+    return _WEATHER_TRAFFIC_CACHE
+
+def get_bengaluru_traffic_context() -> Dict[str, Any]:
+    """Automatically compute Bengaluru traffic regime from IST time, online India holiday calendar, and live rain."""
     ist_now = datetime.now(timezone(timedelta(hours=5, minutes=30)))
     mmdd = ist_now.strftime("%m-%d")
     yyyymmdd = ist_now.strftime("%Y-%m-%d")
     hour = ist_now.hour + ist_now.minute / 60.0
     is_weekend = ist_now.weekday() >= 5
 
-    holiday_name = _FESTIVAL_DATES_YYYYMMDD.get(yyyymmdd) or _GOVT_HOLIDAYS_MMDD.get(mmdd)
-    detected_regime = regime if regime in _TRAFFIC_REGIME_PROFILES else None
+    online_holidays = _get_india_holiday_map()
+    holiday_name = online_holidays.get(yyyymmdd) or _FESTIVAL_DATES_YYYYMMDD.get(yyyymmdd) or _GOVT_HOLIDAYS_MMDD.get(mmdd)
+    weather_info = _get_live_rain_factor()
 
-    if not detected_regime:
-        if yyyymmdd in _FESTIVAL_DATES_YYYYMMDD:
-            detected_regime = "festival" if 10.0 <= hour <= 22.0 else "govt_holiday"
-        elif mmdd in _GOVT_HOLIDAYS_MMDD:
-            detected_regime = "govt_holiday" if 7.5 <= hour <= 22.0 else ("night" if hour < 23.5 else "late_night")
-        elif 5.0 <= hour < 7.5:
-            detected_regime = "early_morning"
+    if holiday_name:
+        is_fest = any(kw in holiday_name.lower() for kw in _FESTIVAL_KEYWORDS) or (yyyymmdd in _FESTIVAL_DATES_YYYYMMDD)
+        if is_fest and 10.0 <= hour <= 22.0:
+            detected_regime = "festival"
+        elif 7.5 <= hour <= 22.0:
+            detected_regime = "govt_holiday"
         elif hour >= 23.5 or hour < 5.0:
             detected_regime = "late_night"
-        elif hour >= 21.5:
-            detected_regime = "night"
-        elif is_weekend:
-            detected_regime = "weekend" if 10.5 <= hour < 21.5 else "midday"
-        elif (8.5 <= hour < 11.5):
-            detected_regime = "morning_peak"
-        elif (16.75 <= hour < 21.5):
-            detected_regime = "evening_peak"
         else:
-            detected_regime = "midday"
+            detected_regime = "night"
+    elif 5.0 <= hour < 7.5:
+        detected_regime = "early_morning"
+    elif hour >= 23.5 or hour < 5.0:
+        detected_regime = "late_night"
+    elif hour >= 21.5:
+        detected_regime = "night"
+    elif is_weekend:
+        detected_regime = "weekend" if 10.5 <= hour < 21.5 else "midday"
+    elif 8.5 <= hour < 11.5:
+        detected_regime = "morning_peak"
+    elif 16.75 <= hour < 21.5:
+        detected_regime = "evening_peak"
+    else:
+        detected_regime = "midday"
 
     prof = _TRAFFIC_REGIME_PROFILES[detected_regime]
+    w_mult = float(weather_info.get("weather_mult", 1.0))
+    label = f"{prof['label']} · Rain" if weather_info.get("is_rainy") else prof["label"]
+    if holiday_name and detected_regime in ("govt_holiday", "festival"):
+        label = f"{holiday_name} · {label}"
+
     return {
         "regime": detected_regime,
-        "label": prof["label"],
-        "valhalla_mult": prof["valhalla_mult"],
-        "osrm_mult": prof["osrm_mult"],
+        "label": label,
+        "valhalla_mult": round(prof["valhalla_mult"] * w_mult, 3),
+        "osrm_mult": round(prof["osrm_mult"] * w_mult, 3),
         "choke_penalty": prof["choke"],
         "holiday_name": holiday_name,
+        "is_rainy": bool(weather_info.get("is_rainy")),
+        "calendar_source": "google_india_ics" if online_holidays else "builtin_calendar",
         "ist_time": ist_now.strftime("%H:%M IST"),
     }
 
@@ -582,10 +672,9 @@ def route_bengaluru(
     dest_lat: float = Query(...),
     dest_lng: float = Query(...),
     mode: str = Query("car"),
-    traffic_regime: str = Query("auto"),
 ):
-    """Fetch real road geometry and turn-by-turn steps via OSRM + urban signal-aware ETA via Valhalla."""
-    traffic_ctx = get_bengaluru_traffic_context(traffic_regime)
+    """Fetch real road geometry and turn-by-turn steps via OSRM + urban signal-aware ETA via Valhalla + live calendar/weather."""
+    traffic_ctx = get_bengaluru_traffic_context()
     profile = "foot" if mode == "walk" else "driving"
     url = f"https://router.project-osrm.org/route/v1/{profile}/{orig_lng},{orig_lat};{dest_lng},{dest_lat}"
 
