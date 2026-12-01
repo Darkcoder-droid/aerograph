@@ -3616,6 +3616,22 @@
               <button type="button" class="nav-mode-btn" data-mode="walk">Cycle / Walk</button>
             </div>
 
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; font-size:0.66rem; color:var(--text-muted);">
+              <span>Time / Traffic</span>
+              <select id="nav-traffic-regime" style="background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.14); border-radius:999px; color:#FFFFFF; font-size:0.65rem; font-weight:600; padding:3px 10px; outline:none; cursor:pointer;">
+                <option value="auto" style="background:#121215;">Auto (Live IST)</option>
+                <option value="early_morning" style="background:#121215;">Early Morning (5–7:30 AM)</option>
+                <option value="morning_peak" style="background:#121215;">Morning Peak (8:30–11:30 AM)</option>
+                <option value="midday" style="background:#121215;">Mid-Day</option>
+                <option value="evening_peak" style="background:#121215;">Evening Peak (5–9:30 PM)</option>
+                <option value="night" style="background:#121215;">Night (9:30–11:30 PM)</option>
+                <option value="late_night" style="background:#121215;">Late Night (11:30 PM–5 AM)</option>
+                <option value="weekend" style="background:#121215;">Weekend</option>
+                <option value="govt_holiday" style="background:#121215;">Govt Holiday</option>
+                <option value="festival" style="background:#121215;">Festival Rush</option>
+              </select>
+            </div>
+
             <div class="nav-metrics-grid">
               <div class="nav-metric-box">
                 <div class="nav-metric-lbl">ETA</div>
@@ -4149,6 +4165,7 @@
           originPlace: null,
           destPlace: null,
           mode: 'car',
+          trafficRegime: 'auto',
           activeRoute: null,
           isOfflineFallback: false,
           isGuiding: false,
@@ -4217,6 +4234,7 @@
         navHudSimBtn: document.getElementById('nav-hud-sim-btn'),
         navHudNextBtn: document.getElementById('nav-hud-next-btn'),
         navHudExitBtn: document.getElementById('nav-hud-exit-btn'),
+        navTrafficRegime: document.getElementById('nav-traffic-regime'),
         navDestLabel: document.getElementById('nav-dest-label'),
         navSwapBtn: document.getElementById('nav-swap-btn'),
         navCloseBtn: document.getElementById('nav-close-btn'),
@@ -5428,7 +5446,8 @@
 
       async function fetchRoadRoute(orig, dest) {
         const mode = state.nav.mode || 'car';
-        const url = `/api/route?orig_lat=${orig.lat}&orig_lng=${orig.lng}&dest_lat=${dest.lat}&dest_lng=${dest.lng}&mode=${encodeURIComponent(mode)}`;
+        const regime = state.nav.trafficRegime || 'auto';
+        const url = `/api/route?orig_lat=${orig.lat}&orig_lng=${orig.lng}&dest_lat=${dest.lat}&dest_lng=${dest.lng}&mode=${encodeURIComponent(mode)}&traffic_regime=${encodeURIComponent(regime)}`;
         try {
           const res = await fetchWithTimeout(url, {}, 5500);
           if (!res.ok) throw new Error('Route API failed');
@@ -5441,6 +5460,7 @@
               distKm: data.distance_m / 1000.0,
               osrmMinutes: data.duration_s / 60.0,
               valhallaMinutes: data.valhalla_duration_s ? (data.valhalla_duration_s / 60.0) : null,
+              trafficContext: data.traffic_context || null,
               steps: navSteps.length ? navSteps : buildOfflineCorridorRoute(orig, dest).steps,
               isOfflineRoute: false
             };
@@ -5654,6 +5674,36 @@
         { name: 'Domlur / HAL', lat: 12.9610, lng: 77.6387 }
       ];
 
+      const LOCAL_REGIME_PROFILES = {
+        early_morning: { label: 'Early Morning', valhalla_mult: 0.72, osrm_mult: 1.10, choke_penalty: 0.3 },
+        morning_peak: { label: 'Morning Peak', valhalla_mult: 1.24, osrm_mult: 1.98, choke_penalty: 3.0 },
+        midday: { label: 'Mid-Day', valhalla_mult: 1.00, osrm_mult: 1.52, choke_penalty: 1.4 },
+        evening_peak: { label: 'Evening Peak', valhalla_mult: 1.28, osrm_mult: 2.05, choke_penalty: 3.2 },
+        night: { label: 'Night', valhalla_mult: 0.82, osrm_mult: 1.22, choke_penalty: 0.5 },
+        late_night: { label: 'Late Night', valhalla_mult: 0.68, osrm_mult: 1.05, choke_penalty: 0.2 },
+        weekend: { label: 'Weekend', valhalla_mult: 1.08, osrm_mult: 1.58, choke_penalty: 1.8 },
+        govt_holiday: { label: 'Govt Holiday', valhalla_mult: 0.84, osrm_mult: 1.26, choke_penalty: 0.6 },
+        festival: { label: 'Festival Rush', valhalla_mult: 1.18, osrm_mult: 1.82, choke_penalty: 2.5 }
+      };
+
+      function getFallbackTrafficContext(regime) {
+        if (regime && LOCAL_REGIME_PROFILES[regime]) {
+          return LOCAL_REGIME_PROFILES[regime];
+        }
+        const istStr = new Date().toLocaleString('en-US', { timeZone: 'Asia/Kolkata', hour12: false });
+        const istDate = new Date(istStr);
+        const hour = istDate.getHours() + istDate.getMinutes() / 60.0;
+        const day = istDate.getDay();
+        const isWeekend = (day === 0 || day === 6);
+        if (hour >= 5.0 && hour < 7.5) return LOCAL_REGIME_PROFILES.early_morning;
+        if (hour >= 23.5 || hour < 5.0) return LOCAL_REGIME_PROFILES.late_night;
+        if (hour >= 21.5) return LOCAL_REGIME_PROFILES.night;
+        if (isWeekend) return (hour >= 10.5 && hour < 21.5) ? LOCAL_REGIME_PROFILES.weekend : LOCAL_REGIME_PROFILES.midday;
+        if (hour >= 8.5 && hour < 11.5) return LOCAL_REGIME_PROFILES.morning_peak;
+        if (hour >= 16.75 && hour < 21.5) return LOCAL_REGIME_PROFILES.evening_peak;
+        return LOCAL_REGIME_PROFILES.midday;
+      }
+
       function estimateBengaluruEta(routeData, distKm, mode) {
         const coords = routeData.coords || [];
         if (mode === 'walk') {
@@ -5661,34 +5711,9 @@
           return { etaMin: Math.max(3, walkMin), trafficLabel: 'Cycle/Walk', delayMin: 0 };
         }
 
-        // Current IST hour & day
-        const istStr = new Date().toLocaleString('en-US', { timeZone: 'Asia/Kolkata', hour12: false });
-        const istDate = new Date(istStr);
-        const hour = istDate.getHours() + istDate.getMinutes() / 60.0;
-        const day = istDate.getDay(); // 0=Sun, 6=Sat
-        const isWeekend = (day === 0 || day === 6);
-
-        let carMult = 1.55;
-        let bikeMult = 1.25;
-        let trafficLabel = 'Moderate Traffic';
-        let chokePenalty = 1.5;
-
-        if (!isWeekend && ((hour >= 8.5 && hour <= 11.5) || (hour >= 17.0 && hour <= 21.5))) {
-          carMult = 1.98;
-          bikeMult = 1.46;
-          trafficLabel = 'Peak Traffic';
-          chokePenalty = 3.0;
-        } else if (isWeekend && hour >= 11.0 && hour <= 21.5) {
-          carMult = 1.62;
-          bikeMult = 1.28;
-          trafficLabel = 'Weekend Traffic';
-          chokePenalty = 1.8;
-        } else if (hour >= 22.5 || hour < 7.5) {
-          carMult = 1.18;
-          bikeMult = 1.08;
-          trafficLabel = 'Light Traffic';
-          chokePenalty = 0.4;
-        }
+        const ctx = routeData.trafficContext || getFallbackTrafficContext(state.nav.trafficRegime);
+        const trafficLabel = ctx.holiday_name ? `${ctx.label} (${ctx.holiday_name})` : ctx.label;
+        const chokePenalty = ctx.choke_penalty ?? 1.5;
 
         // Count major Bengaluru chokepoints along route polyline
         let hits = 0;
@@ -5705,12 +5730,8 @@
         }
         const junctionDelay = Math.min(10, hits * chokePenalty * (mode === 'bike' ? 0.65 : 1.0));
         if (routeData.valhallaMinutes) {
-          // Valhalla already models OSM traffic signals, turn penalties & urban road classes
-          let vMult = 1.02;
-          if (!isWeekend && ((hour >= 8.5 && hour <= 11.5) || (hour >= 17.0 && hour <= 21.5))) vMult = 1.22;
-          else if (isWeekend && hour >= 11.0 && hour <= 21.5) vMult = 1.08;
-          else if (hour >= 22.5 || hour < 7.5) vMult = 0.78;
-          if (mode === 'bike') vMult = Math.max(0.75, vMult * 0.84);
+          let vMult = ctx.valhalla_mult ?? 1.02;
+          if (mode === 'bike') vMult = Math.max(0.70, vMult * 0.84);
           const totalMin = Math.max(4, Math.round(routeData.valhallaMinutes * vMult + junctionDelay * 0.5));
           return { etaMin: totalMin, trafficLabel, delayMin: Math.round(junctionDelay * 0.5) };
         }
@@ -5719,7 +5740,8 @@
           ? routeData.osrmMinutes
           : (distKm / (distKm > 18 ? 36.0 : 28.0)) * 60.0;
 
-        const mult = mode === 'bike' ? bikeMult : carMult;
+        let mult = ctx.osrm_mult ?? 1.55;
+        if (mode === 'bike') mult = Math.max(1.02, mult * 0.78);
         const totalMin = Math.max(4, Math.round(baseFreeFlowMin * mult + junctionDelay));
         const delayMin = Math.max(0, Math.round(totalMin - baseFreeFlowMin));
         return { etaMin: totalMin, trafficLabel, delayMin };
@@ -6267,6 +6289,13 @@
           updateActiveNavigation();
         });
       });
+
+      if (els.navTrafficRegime) {
+        els.navTrafficRegime.addEventListener('change', () => {
+          state.nav.trafficRegime = els.navTrafficRegime.value || 'auto';
+          updateActiveNavigation();
+        });
+      }
 
       if (els.mapAccuracyPill) {
         els.mapAccuracyPill.addEventListener('click', () => {
