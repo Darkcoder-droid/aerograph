@@ -496,6 +496,85 @@ def reverse_geocode_bengaluru(lat: float = Query(...), lon: float = Query(...)):
     return JSONResponse(content={"status": "fallback", "name": f"Pin ({lat:.4f}, {lon:.4f})"})
 
 
+_GOVT_HOLIDAYS_MMDD = {
+    "01-01": "New Year's Day",
+    "01-14": "Makar Sankranti",
+    "01-15": "Makar Sankranti",
+    "01-26": "Republic Day",
+    "05-01": "May Day",
+    "08-15": "Independence Day",
+    "10-02": "Gandhi Jayanti",
+    "11-01": "Karnataka Rajyotsava",
+    "12-25": "Christmas Day",
+}
+
+_FESTIVAL_DATES_YYYYMMDD = {
+    "2026-03-19": "Ugadi",
+    "2026-03-20": "Eid-ul-Fitr",
+    "2026-09-14": "Ganesh Chaturthi",
+    "2026-10-20": "Ayudha Puja",
+    "2026-10-21": "Vijayadashami (Dussehra)",
+    "2026-11-08": "Diwali / Deepavali",
+    "2026-11-09": "Balipadyami",
+    "2027-04-07": "Ugadi",
+    "2027-09-04": "Ganesh Chaturthi",
+    "2027-10-10": "Vijayadashami (Dussehra)",
+    "2027-10-29": "Diwali / Deepavali",
+}
+
+_TRAFFIC_REGIME_PROFILES = {
+    "early_morning": {"label": "Early Morning", "valhalla_mult": 0.72, "osrm_mult": 1.10, "choke": 0.3},
+    "morning_peak": {"label": "Morning Peak", "valhalla_mult": 1.24, "osrm_mult": 1.98, "choke": 3.0},
+    "midday": {"label": "Mid-Day", "valhalla_mult": 1.00, "osrm_mult": 1.52, "choke": 1.4},
+    "evening_peak": {"label": "Evening Peak", "valhalla_mult": 1.28, "osrm_mult": 2.05, "choke": 3.2},
+    "night": {"label": "Night", "valhalla_mult": 0.82, "osrm_mult": 1.22, "choke": 0.5},
+    "late_night": {"label": "Late Night", "valhalla_mult": 0.68, "osrm_mult": 1.05, "choke": 0.2},
+    "weekend": {"label": "Weekend", "valhalla_mult": 1.08, "osrm_mult": 1.58, "choke": 1.8},
+    "govt_holiday": {"label": "Govt Holiday", "valhalla_mult": 0.84, "osrm_mult": 1.26, "choke": 0.6},
+    "festival": {"label": "Festival Rush", "valhalla_mult": 1.18, "osrm_mult": 1.82, "choke": 2.5},
+}
+
+def get_bengaluru_traffic_context(regime: str = "auto") -> Dict[str, Any]:
+    ist_now = datetime.now(timezone(timedelta(hours=5, minutes=30)))
+    mmdd = ist_now.strftime("%m-%d")
+    yyyymmdd = ist_now.strftime("%Y-%m-%d")
+    hour = ist_now.hour + ist_now.minute / 60.0
+    is_weekend = ist_now.weekday() >= 5
+
+    holiday_name = _FESTIVAL_DATES_YYYYMMDD.get(yyyymmdd) or _GOVT_HOLIDAYS_MMDD.get(mmdd)
+    detected_regime = regime if regime in _TRAFFIC_REGIME_PROFILES else None
+
+    if not detected_regime:
+        if yyyymmdd in _FESTIVAL_DATES_YYYYMMDD:
+            detected_regime = "festival" if 10.0 <= hour <= 22.0 else "govt_holiday"
+        elif mmdd in _GOVT_HOLIDAYS_MMDD:
+            detected_regime = "govt_holiday" if 7.5 <= hour <= 22.0 else ("night" if hour < 23.5 else "late_night")
+        elif 5.0 <= hour < 7.5:
+            detected_regime = "early_morning"
+        elif hour >= 23.5 or hour < 5.0:
+            detected_regime = "late_night"
+        elif hour >= 21.5:
+            detected_regime = "night"
+        elif is_weekend:
+            detected_regime = "weekend" if 10.5 <= hour < 21.5 else "midday"
+        elif (8.5 <= hour < 11.5):
+            detected_regime = "morning_peak"
+        elif (16.75 <= hour < 21.5):
+            detected_regime = "evening_peak"
+        else:
+            detected_regime = "midday"
+
+    prof = _TRAFFIC_REGIME_PROFILES[detected_regime]
+    return {
+        "regime": detected_regime,
+        "label": prof["label"],
+        "valhalla_mult": prof["valhalla_mult"],
+        "osrm_mult": prof["osrm_mult"],
+        "choke_penalty": prof["choke"],
+        "holiday_name": holiday_name,
+        "ist_time": ist_now.strftime("%H:%M IST"),
+    }
+
 @app.get("/api/route")
 def route_bengaluru(
     orig_lat: float = Query(...),
@@ -503,8 +582,10 @@ def route_bengaluru(
     dest_lat: float = Query(...),
     dest_lng: float = Query(...),
     mode: str = Query("car"),
+    traffic_regime: str = Query("auto"),
 ):
     """Fetch real road geometry and turn-by-turn steps via OSRM + urban signal-aware ETA via Valhalla."""
+    traffic_ctx = get_bengaluru_traffic_context(traffic_regime)
     profile = "foot" if mode == "walk" else "driving"
     url = f"https://router.project-osrm.org/route/v1/{profile}/{orig_lng},{orig_lat};{dest_lng},{dest_lat}"
 
@@ -547,11 +628,16 @@ def route_bengaluru(
                     "distance_m": r["distance"],
                     "duration_s": r["duration"],
                     "valhalla_duration_s": valhalla_duration_s,
+                    "traffic_context": traffic_ctx,
                     "steps": r.get("legs", [{}])[0].get("steps", []),
                 })
     except Exception as e:
         logger.warning(f"[ROUTE] OSRM error: {e}")
-    return JSONResponse(content={"status": "fallback", "valhalla_duration_s": valhalla_duration_s})
+    return JSONResponse(content={
+        "status": "fallback",
+        "valhalla_duration_s": valhalla_duration_s,
+        "traffic_context": traffic_ctx,
+    })
 
 
 # -------------------------------------------------------------------------
