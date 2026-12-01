@@ -50,7 +50,7 @@ def fetch_bengaluru_live_pm25(stations: List[Dict]) -> Dict[int, float]:
     st_loc_ids = {s["id"]: i for i, s in enumerate(stations)}
 
     try:
-        resp = requests.get(url, headers=headers, timeout=8)
+        resp = requests.get(url, headers=headers, timeout=4)
         print(f"[LIVE FETCH] GET {url} -> HTTP {resp.status_code}")
         if resp.status_code == 200:
             data = resp.json()
@@ -70,7 +70,7 @@ def fetch_bengaluru_live_pm25(stations: List[Dict]) -> Dict[int, float]:
             lid = s["id"]
             sensor_id = s.get("pm25_sensor_id")
             try:
-                r = requests.get(f"{OPENAQ_BASE_URL}/locations/{lid}/latest", headers=headers, timeout=5)
+                r = requests.get(f"{OPENAQ_BASE_URL}/locations/{lid}/latest", headers=headers, timeout=3)
                 if r.status_code == 200:
                     for res in r.json().get("results", []):
                         if res.get("sensorsId") == sensor_id or res.get("locationsId") == lid:
@@ -141,7 +141,7 @@ def fetch_live_weather(lat: float, lon: float) -> Tuple[Optional[pd.DataFrame], 
         f"&hourly=temperature_2m,relative_humidity_2m,wind_speed_10m,wind_direction_10m"
     )
     try:
-        resp = requests.get(url, timeout=8)
+        resp = requests.get(url, timeout=4)
         if resp.status_code == 200:
             data = resp.json()
             curr = data.get("current", {})
